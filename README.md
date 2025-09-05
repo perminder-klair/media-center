@@ -40,6 +40,8 @@ open http://localhost:8080  # qBittorrent (admin/adminadmin)
 ### 📥 Download & Processing
 
 - **[qBittorrent](https://www.qbittorrent.org/)** - Torrent client with direct port access
+- **[slskd](https://github.com/slskd/slskd)** - Soulseek daemon for music downloads
+- **[Soularr](https://github.com/mrusse/soularr)** - Connects Lidarr with Soulseek for automated music discovery
 - **[Unpackerr](https://github.com/Unpackerr/unpackerr)** - Automated extraction
 - **[Flaresolverr](https://github.com/FlareSolverr/FlareSolverr)** - Cloudflare bypass
 
@@ -82,6 +84,7 @@ media-center/
 │   │   ├── tv/            # TV show downloads
 │   │   ├── music/         # Music downloads
 │   │   └── books/         # Book downloads
+│   ├── slskd/             # Soulseek downloads
 │   └── media/             # Final organized media
 │       ├── movies/        # Movie library
 │       ├── tv/            # TV library
@@ -125,6 +128,7 @@ Sonarr (TV Shows):            http://localhost:8989
 Lidarr (Music):               http://localhost:8686
 Bazarr (Subtitles):           http://localhost:6767
 qBittorrent (Downloads):      http://localhost:8080
+slskd (Soulseek Client):      http://localhost:5030
 Heimdall (Dashboard):         http://localhost:8082
 Flaresolverr (CF Bypass):     http://localhost:8191
 ```
@@ -178,6 +182,19 @@ Configure each application with:
 - **Download client**: qBittorrent (<http://qbittorrent:8080>)
 - **Indexers**: Connect to Prowlarr
 - **Quality profiles**: Set desired quality standards
+
+#### 3b. Soulseek Integration (Music)
+
+Enhanced music discovery through Soulseek:
+
+- **slskd** (Soulseek Client): <http://localhost:5030>
+  - **Default**: `slskd` / `slskd`
+  - Configure your Soulseek account credentials
+  - Change default web interface password
+- **Soularr**: Automatically bridges Lidarr with Soulseek
+  - Runs in background, no web interface
+  - Check logs: `docker-compose logs -f soularr`
+  - When Lidarr can't find music via torrents, Soularr searches Soulseek
 
 #### 4. qBittorrent (Download Client)
 
@@ -363,7 +380,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Prowlarr** - Indexer manager
 - **Radarr** - Movie collection manager
 - **Sonarr** - TV show collection manager
-- **Lidarr** - Music collection manager
+- **Lidarr** - Music collection manager (with Soulseek integration)
+- **slskd** - Soulseek daemon for music downloads
+- **Soularr** - Lidarr-Soulseek bridge for automated music discovery
 - **Bazarr** - Subtitle manager
 - **qBittorrent** - Download client
 - **Flaresolverr** - Cloudflare bypass
@@ -381,6 +400,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 1. **Change default passwords** immediately after setup:
    - qBittorrent: `admin` / `adminadmin`
+   - slskd: `slskd` / `slskd`
    - Other services: Setup required on first access
 2. **Keep services updated** regularly with `./update.sh`
 3. **Monitor logs** for suspicious activity

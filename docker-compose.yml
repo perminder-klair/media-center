@@ -116,6 +116,7 @@ services:
       - ${CONFIG_ROOT}/lidarr:/config
       - ${DATA_ROOT}/media/music:/music
       - ${DATA_ROOT}/torrents:/downloads
+      - ${DATA_ROOT}/slskd:/slskd_downloads
     ports:
       - "8686:8686"
     networks:
@@ -179,6 +180,27 @@ services:
       - media_network
 
   # ===========================================
+  # SOULSEEK CLIENT
+  # ===========================================
+  slskd:
+    image: slskd/slskd:latest
+    container_name: slskd
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    environment:
+      - TZ=${TZ}
+      - SLSKD_REMOTE_CONFIGURATION=true
+    volumes:
+      - ${CONFIG_ROOT}/slskd:/app
+      - ${DATA_ROOT}/slskd:/downloads
+    ports:
+      - "5030:5030"
+      - "5031:5031"
+      - "50300:50300"
+    networks:
+      - media_network
+
+  # ===========================================
   # EXTRACTION TOOL
   # ===========================================
   unpackerr:
@@ -229,3 +251,23 @@ services:
     dns:
       - 8.8.8.8
       - 1.1.1.1
+
+  # ===========================================
+  # LIDARR-SOULSEEK BRIDGE
+  # ===========================================
+  soularr:
+    image: mrusse08/soularr:latest
+    container_name: soularr
+    restart: unless-stopped
+    user: ${PUID}:${PGID}
+    environment:
+      - TZ=${TZ}
+      - SCRIPT_INTERVAL=${SOULARR_INTERVAL}
+    volumes:
+      - ${CONFIG_ROOT}/soularr:/data
+      - ${DATA_ROOT}/slskd:/downloads
+    networks:
+      - media_network
+    depends_on:
+      - lidarr
+      - slskd
